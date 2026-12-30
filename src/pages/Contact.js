@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 const Contact = () => {
+  React.useEffect(() => { document.title = 'Contact | Shree Radhe Engineers, Kapurthala'; }, []);
   const contactInfo = [
     {
       icon: Building,

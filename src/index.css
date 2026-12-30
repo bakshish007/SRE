@@ -607,3 +607,24 @@
     transform: none;
   }
 }
+
+/* Homepage redesign: brand marquee */
+@keyframes sre-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.sre-marquee {
+  animation: sre-marquee 28s linear infinite;
+  will-change: transform;
+}
+.sre-marquee:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sre-marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

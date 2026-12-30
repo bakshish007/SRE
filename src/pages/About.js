@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 const About = () => {
+  React.useEffect(() => { document.title = 'About Us | Shree Radhe Engineers, Kapurthala'; }, []);
 
 
 

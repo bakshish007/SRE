@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   Calculator,
@@ -14,6 +15,9 @@ import {
 } from 'lucide-react';
 
 const Quote = () => {
+  const [searchParams] = useSearchParams();
+  const requestedProduct = searchParams.get('product') || '';
+  React.useEffect(() => { document.title = 'Request a Quote | Shree Radhe Engineers'; }, []);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -21,6 +25,9 @@ const Quote = () => {
     company: '',
     inquiryType: 'quote',
     productCategory: '',
+    product: requestedProduct,
+    quantity: '',
+    deliveryLocation: '',
     message: '',
     projectDetails: '',
     timeline: '',
@@ -37,10 +44,8 @@ const Quote = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Handle form submission here
-    console.log('Form submitted:', formData);
-    // You can integrate with your backend API or email service here
-    alert('Thank you for your inquiry! We will get back to you within 24 hours.');
+    const lines = ['Quotation request - Shree Radhe Engineers','Name: '+formData.name,'Company: '+formData.company,'Phone: '+formData.phone,'Email: '+formData.email,'Product: '+(formData.product||formData.productCategory),'Quantity: '+formData.quantity,'Delivery location: '+formData.deliveryLocation,'Requirement: '+formData.message];
+    window.open('https://wa.me/918847518402?text='+encodeURIComponent(lines.join('\n')),'_blank');
   };
 
   return (
@@ -234,6 +239,9 @@ const Quote = () => {
                     </select>
                   </div>
 
+                  <div><label htmlFor="product" className="block text-sm font-medium text-gray-700 mb-2">Product / Model</label><input id="product" name="product" value={formData.product} onChange={handleInputChange} placeholder="e.g. Danfoss KP79" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" /></div>
+                  <div><label htmlFor="quantity" className="block text-sm font-medium text-gray-700 mb-2">Quantity</label><input id="quantity" name="quantity" value={formData.quantity} onChange={handleInputChange} placeholder="e.g. 100 Nos" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" /></div>
+                  <div><label htmlFor="deliveryLocation" className="block text-sm font-medium text-gray-700 mb-2">Delivery Location</label><input id="deliveryLocation" name="deliveryLocation" value={formData.deliveryLocation} onChange={handleInputChange} placeholder="City / Depot" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" /></div>
                   <div>
                     <label htmlFor="timeline" className="block text-sm font-medium text-gray-700 mb-2">
                       Project Timeline

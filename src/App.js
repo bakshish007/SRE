@@ -8,6 +8,8 @@ import About from './pages/About';
 import Products from './pages/Products';
 import Contact from './pages/Contact';
 import Quote from './pages/Quote';
+import Legal from './pages/Legal';
+import WhatsAppButton from './components/WhatsAppButton';
 import './App.css';
 
 function App() {
@@ -23,9 +25,12 @@ function App() {
             <Route path="/products" element={<Products />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/quote" element={<Quote />} />
+            <Route path="/privacy" element={<Legal title="Privacy Policy" />} />
+            <Route path="/terms" element={<Legal title="Terms of Use" />} />
           </Routes>
         </main>
         <Footer />
+        <WhatsAppButton />
       </div>
     </Router>
   );

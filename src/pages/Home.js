@@ -1,472 +1,650 @@
-import React, { memo } from 'react';
-import { motion } from 'framer-motion';
+import React, { memo, useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  useInView,
+  useReducedMotion,
+  animate,
+} from 'framer-motion';
 import { Link } from 'react-router-dom';
-import Hero from '../components/Hero';
-import { useMousePosition } from '../utils/mouseTracking';
-import { 
-  Shield, 
-  Award, 
-  Users, 
-  ArrowRight, 
-  CheckCircle,
-  Train,
-  Settings,
-  Globe,
-  Factory,
-  Star,
-  Zap,
+import {
+  ArrowRight,
+  ArrowDown,
+  Shield,
   Gauge,
-  Activity,
-  Thermometer
+  Thermometer,
+  Train,
+  Wrench,
+  Headset,
+  PackageCheck,
+  Award,
+  Users,
+  CheckCircle,
+  Settings,
+  MessageCircle,
+  MapPin,
 } from 'lucide-react';
 
-const Home = memo(() => {
-  const mousePos = useMousePosition({ normalize: true, smoothing: 0.15 });
-  const features = [
-    {
-      icon: Train,
-      title: 'Trusted by Indian Railways',
-      description: 'Official supplier for over 100+ railway stations across India with 15+ years of proven reliability.',
-      color: 'bg-blue-600'
-    },
-    {
-      icon: Star,
-      title: 'OEM Certified Partners',
-      description: 'Authorized partnerships with global leaders like Roxtec, Danfoss, Beck, and Daspass.',
-      color: 'bg-green-600'
-    },
-    {
-      icon: Shield,
-      title: 'Premium Industrial Components',
-      description: 'Leading supplier of high-quality industrial components with expertise in cable sealing and pressure transmitters.',
-      color: 'bg-purple-600'
-    },
-    {
-      icon: Award,
-      title: 'Excellence in Every Project',
-      description: 'Delivering superior quality solutions with 15+ years of experience and 98% client satisfaction rate.',
-      color: 'bg-primary-500'
-    }
-  ];
+const WHATSAPP =
+  'https://wa.me/918847518402?text=Hello%20Shree%20Radhe%20Engineers%2C%20I%20need%20a%20quotation.';
 
-  const oemPartners = [
-    {
-      name: 'Roxtec',
-      specialty: 'Cable Sealing Solutions',
-      description: 'Premium cable and pipe sealing systems for critical infrastructure.',
-      logo: '/images/products/roxtec/logo-roxtec-color.png',
-      tags: ['OEM Certified', 'Railway Approved'],
-      color: 'bg-blue-600'
-    },
-    {
-      name: 'Danfoss',
-      specialty: 'Pressure Transmitters & Switches',
-      description: 'High-precision pressure measurement and control solutions.',
-      logo: '/images/products/danfoss/Danfoss-Logo.svg',
-      tags: ['OEM Certified', 'Industrial Grade'],
-      color: 'bg-red-600'
-    },
-    {
-      name: 'Beck',
-      specialty: 'Differential Pressure Switches',
-      description: 'Reliable differential pressure monitoring for critical applications.',
-      logo: '/images/products/beck/beck_logo.webp',
-      tags: ['OEM Certified', 'High Precision'],
-      color: 'bg-green-600'
-    },
-    {
-      name: 'Daspass',
-      specialty: 'Heater Elements',
-      description: 'Advanced heating solutions for industrial and railway applications.',
-      logo: '/images/products/daspass/daspass_logo.avif',
-      tags: ['OEM Certified', 'Energy Efficient'],
-      color: 'bg-orange-600'
-    }
-  ];
+/* ---------------- helpers ---------------- */
 
-  const partners = [
-    {
-      name: 'Electrical Systems',
-      specialty: 'Power Distribution & Control',
-      description: 'Complete electrical system design, installation and maintenance services.',
-      image: '/api/placeholder/200/100',
-      tags: ['Professional Service', 'Quality Assured']
-    },
-    {
-      name: 'Electronics Solutions',
-      specialty: 'Electronic Components & Systems',
-      description: 'Advanced electronic solutions for various applications and industries.',
-      image: '/api/placeholder/200/100',
-      tags: ['Technical Expertise', 'Reliable']
-    },
-    {
-      name: 'Installation Services',
-      specialty: 'Professional Installation',
-      description: 'Expert installation and commissioning services for electrical systems.',
-      image: '/api/placeholder/200/100',
-      tags: ['Certified Team', 'Quality Work']
-    },
-    {
-      name: 'Technical Support',
-      specialty: 'Maintenance & Support',
-      description: 'Comprehensive technical support and maintenance services.',
-      image: '/api/placeholder/200/100',
-      tags: ['Expert Support', '24/7 Available']
-    }
-  ];
+const Reveal = ({ children, delay = 0, y = 36, className }) => {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
-  const stats = [
-    { number: '15+', label: 'Years Experience', icon: Award },
-    { number: '50+', label: 'Projects Completed', icon: CheckCircle },
-    { number: '50+', label: 'Happy Clients', icon: Users },
-    { number: '100+', label: 'Solutions Delivered', icon: Settings }
-  ];
+const Word = ({ progress, range, children }) => {
+  const opacity = useTransform(progress, range, [0.14, 1]);
+  const y = useTransform(progress, range, [8, 0]);
+  return (
+    <motion.span style={{ opacity, y }} className="inline-block mr-[0.28em]">
+      {children}
+    </motion.span>
+  );
+};
+
+const ScrollWords = ({ text, className }) => {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 0.85', 'end 0.45'],
+  });
+  const words = text.split(' ');
+  if (reduce) return <p ref={ref} className={className}>{text}</p>;
+  return (
+    <p ref={ref} className={className}>
+      {words.map((word, i) => (
+        <Word
+          key={i}
+          progress={scrollYProgress}
+          range={[i / words.length, (i + 1) / words.length]}
+        >
+          {word}
+        </Word>
+      ))}
+    </p>
+  );
+};
+
+const Counter = ({ value, suffix = '+' }) => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const reduce = useReducedMotion();
+  const [display, setDisplay] = useState(reduce ? value : 0);
+  useEffect(() => {
+    if (!inView) return undefined;
+    if (reduce) {
+      setDisplay(value);
+      return undefined;
+    }
+    const controls = animate(0, value, {
+      duration: 1.6,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplay(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, value, reduce]);
+  return (
+    <span ref={ref}>
+      {display}
+      {suffix}
+    </span>
+  );
+};
+
+/* ---------------- data ---------------- */
+
+const highlights = [
+  {
+    brand: 'Roxtec',
+    title: 'Cable sealing that keeps water, fire & gas out',
+    text: 'Modular EPDM cable transit and cutaway sealing systems for coaches, signalling rooms and substations — supply with installation support.',
+    image: '/images/products/roxtec/cable%20transit%20systems.png',
+    logo: '/images/products/roxtec/logo-roxtec-color.png',
+    tags: ['Cable Transit', 'Cutaway Sealing', 'CTS Kits'],
+    accent: 'bg-blue-600',
+  },
+  {
+    brand: 'Danfoss',
+    title: 'Pressure control for RMPU & LHB air-conditioning',
+    text: 'Pressure transmitters, HP/LP cutout switches, KP79 over-heat protectors, filter driers and thermostatic expansion valves — genuine Danfoss make.',
+    image: '/images/products/danfoss/aks-3000-pressure-sensors.png',
+    logo: '/images/products/danfoss/Danfoss-Logo.svg',
+    tags: ['Transmitters', 'KP79', 'Filter Driers', 'TXV'],
+    accent: 'bg-red-600',
+  },
+  {
+    brand: 'Beck',
+    title: 'Differential pressure switches & complete DPS sets',
+    text: 'Precision differential pressure monitoring, plus ready-to-fit DPS heater sets with wire, Harting pins, SS tube and clamps.',
+    image: '/images/products/beck/differential%20pressure%20switch.png',
+    logo: '/images/products/beck/beck_logo.webp',
+    tags: ['DPS Switches', 'DPS Heater Sets'],
+    accent: 'bg-emerald-600',
+  },
+  {
+    brand: 'Daspass',
+    title: 'Heating elements built for railway duty',
+    text: 'M-type heaters and industrial heating elements for railway air-conditioning and equipment warming, supplied in bulk across India.',
+    image: '/images/products/daspass/heating%20element.png',
+    logo: '/images/products/daspass/daspass_logo.avif',
+    tags: ['M-Type Heaters', 'Heating Elements'],
+    accent: 'bg-orange-600',
+  },
+];
+
+const moreProducts = [
+  'AVM Anti-Vibration Pads',
+  'Eliminator Filter Drier 164S',
+  'HP / LP Cutout Switches',
+  'Modular CTS Kits',
+  'Copper Sockets',
+  'Coils & Railway Spares',
+];
+
+const services = [
+  {
+    icon: PackageCheck,
+    step: '01',
+    title: 'Supply',
+    text: 'Genuine Roxtec, Danfoss, Beck and Daspass material against railway purchase orders and OEM requirements, dispatched PAN-India from Kapurthala, Punjab.',
+    bg: 'bg-secondary-900',
+  },
+  {
+    icon: Wrench,
+    step: '02',
+    title: 'Installation',
+    text: 'Cable sealing installation and commissioning support for coaches, signalling and electrical installations — prototype to bulk supply.',
+    bg: 'bg-secondary-800',
+  },
+  {
+    icon: Headset,
+    step: '03',
+    title: 'Technical Support',
+    text: 'Selection help, equivalent-model guidance and after-supply support from a team that works only in railway and industrial components.',
+    bg: 'bg-primary-600',
+  },
+];
+
+const stats = [
+  { value: 15, label: 'Years Experience', icon: Award },
+  { value: 50, label: 'Projects Completed', icon: CheckCircle },
+  { value: 50, label: 'Happy Clients', icon: Users },
+  { value: 100, label: 'Solutions Delivered', icon: Settings },
+];
+
+const why = [
+  {
+    icon: Train,
+    title: 'Railway-first focus',
+    text: 'Production units, workshops, zonal railways and Metro — our range is built around how Indian Railways actually buys and maintains.',
+  },
+  {
+    icon: Shield,
+    title: 'Genuine OEM material',
+    text: 'Authorised channel partner for Roxtec sealing solutions, with Danfoss, Beck and Daspass lines supplied as genuine make.',
+  },
+  {
+    icon: Gauge,
+    title: 'Complete sets, not parts',
+    text: 'DPS sets with pins, tube and clamps; sealing kits ready to install — fewer vendors, fewer mismatches at site.',
+  },
+  {
+    icon: MapPin,
+    title: 'Kapurthala base, PAN-India supply',
+    text: 'Based in Kapurthala, Punjab, supplying depots and workshops across India against tender and purchase order.',
+  },
+];
+
+/* ---------------- sections ---------------- */
+
+const Hero = () => {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end start'],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.22]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 120]);
+  const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+
+  const lines = ['Components that', 'keep India’s', 'railways running.'];
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <Hero />
+    <section ref={ref} className="relative min-h-[100svh] overflow-hidden bg-secondary-950 text-white">
+      <motion.div
+        className="absolute inset-0"
+        style={reduce ? undefined : { y: bgY, scale: bgScale }}
+      >
+        <img
+          src="/vande_bharat_hd.jpg"
+          alt="Vande Bharat train"
+          className="h-full w-full object-cover"
+        />
+      </motion.div>
+      <div className="absolute inset-0 bg-gradient-to-r from-secondary-950/95 via-secondary-950/70 to-secondary-950/25" />
+      <div className="absolute inset-0 bg-gradient-to-t from-secondary-950 via-transparent to-secondary-950/40" />
 
-      {/* Features Section */}
-      <section className="section-padding bg-white relative overflow-hidden">
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-12 sm:mb-16 lg:mb-20"
+      <motion.div
+        style={reduce ? undefined : { y: textY, opacity: fade }}
+        className="container-custom relative z-10 flex min-h-[100svh] flex-col justify-center pb-28 pt-32"
+      >
+        <motion.p
+          initial={reduce ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.15 }}
+          className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] backdrop-blur"
+        >
+          <span className="h-2 w-2 rounded-full bg-primary-500" />
+          Shree Radhe Engineers · Kapurthala
+        </motion.p>
+
+        <h1 className="font-display text-[13vw] font-extrabold leading-[0.98] sm:text-7xl lg:text-8xl">
+          {lines.map((line, i) => (
+            <span key={line} className="block overflow-hidden pb-1">
+              <motion.span
+                className={`block ${i === 2 ? 'text-primary-400' : ''}`}
+                initial={reduce ? false : { y: '110%' }}
+                animate={{ y: 0 }}
+                transition={{ duration: 0.9, delay: 0.25 + i * 0.14, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {line}
+              </motion.span>
+            </span>
+          ))}
+        </h1>
+
+        <motion.p
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.75 }}
+          className="mt-6 max-w-xl text-base leading-relaxed text-gray-200 sm:text-lg"
+        >
+          Roxtec cable sealing, Danfoss pressure control, Beck switches and
+          Daspass heaters — supplied to Indian Railways production units,
+          workshops, zonal railways and OEMs.
+        </motion.p>
+
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.9 }}
+          className="mt-9 flex flex-wrap gap-3"
+        >
+          <Link
+            to="/quote"
+            className="inline-flex items-center gap-2 rounded-full bg-primary-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-primary-500/30 transition hover:bg-primary-600"
           >
-            <h2 className="text-display-lg text-gray-900 mb-4 sm:mb-6">
-              Why Choose <span className="text-gradient">US</span>?
-            </h2>
-            <p className="text-body-lg text-gray-600 max-w-3xl mx-auto px-4 sm:px-0">
-              Trusted by Indian Railways and leading OEMs, we deliver premium industrial components 
-              with unmatched quality and reliability for over 15 years.
-            </p>
-          </motion.div>
+            Get a Quote <ArrowRight className="h-5 w-5" />
+          </Link>
+          <a
+            href={WHATSAPP}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3.5 font-semibold text-white backdrop-blur transition hover:bg-white/20"
+          >
+            <MessageCircle className="h-5 w-5" /> WhatsApp Us
+          </a>
+          <Link
+            to="/products"
+            className="inline-flex items-center gap-2 rounded-full px-4 py-3.5 font-semibold text-gray-100 underline decoration-primary-400 decoration-2 underline-offset-8 hover:text-white"
+          >
+            Explore Products
+          </Link>
+        </motion.div>
+      </motion.div>
 
-          <div className="grid grid-1-2-4 grid-responsive">
-            {features.map((feature, index) => {
-              return (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className="card p-6 sm:p-8 text-center group transition-all duration-300 hover:shadow-2xl"
-                  whileHover={{ 
-                    y: -10,
-                    scale: 1.02
-                  }}
-                >
-                  <motion.div 
-                    className={`w-12 h-12 sm:w-16 sm:h-16 ${feature.color} rounded-xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300`}
-                    whileHover={{ 
-                      scale: 1.2,
-                      rotateZ: 15,
-                      boxShadow: "0 15px 35px rgba(0,0,0,0.2)"
-                    }}
-                  >
-                    <feature.icon className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
-                  </motion.div>
-                  <h3 className="text-lg sm:text-xl font-display font-semibold text-gray-900 mb-3 sm:mb-4">
-                    {feature.title}
-                  </h3>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                    {feature.description}
-                  </p>
-                </motion.div>
-              );
-            })}
+      <motion.div
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.4, duration: 0.8 }}
+        className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-gray-300"
+      >
+        Scroll
+        <motion.span
+          animate={reduce ? undefined : { y: [0, 8, 0] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <ArrowDown className="h-4 w-4 text-primary-400" />
+        </motion.span>
+      </motion.div>
+    </section>
+  );
+};
+
+const Marquee = () => {
+  const items = ['Roxtec', 'Danfoss', 'Beck', 'Daspass', 'Indian Railways', 'Cable Sealing', 'Pressure Control', 'DPS Sets'];
+  const row = [...items, ...items];
+  return (
+    <div className="overflow-hidden border-y border-secondary-800 bg-secondary-950 py-4" aria-hidden="true">
+      <div className="sre-marquee flex w-max items-center gap-8 pr-8">
+        {[0, 1].map((half) => (
+          <div key={half} className="flex items-center gap-8">
+            {row.map((item, i) => (
+              <span key={`${half}-${i}`} className="flex items-center gap-8 whitespace-nowrap font-display text-lg font-bold uppercase tracking-wider text-gray-200">
+                {item}
+                <span className="h-2 w-2 rotate-45 bg-primary-500" />
+              </span>
+            ))}
           </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const HighlightCard = ({ item, index }) => {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const imgY = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
+  const flip = index % 2 === 1;
+
+  return (
+    <article
+      ref={ref}
+      className={`grid items-center gap-8 lg:grid-cols-2 lg:gap-14 ${flip ? '' : ''}`}
+    >
+      <Reveal className={flip ? 'lg:order-2' : ''}>
+        <div className="group relative overflow-hidden rounded-3xl bg-white shadow-xl ring-1 ring-gray-100">
+          <div className="relative aspect-[4/3] overflow-hidden">
+            <motion.img
+              src={item.image}
+              alt={`${item.brand} — ${item.title}`}
+              loading="lazy"
+              style={reduce ? undefined : { y: imgY, scale: 1.18 }}
+              className="h-full w-full object-contain p-8 transition duration-500 group-hover:scale-[1.22]"
+            />
+          </div>
+          <div className="absolute left-4 top-4 flex h-14 items-center rounded-xl bg-white/95 px-3 shadow">
+            <img src={item.logo} alt={`${item.brand} logo`} className="max-h-10 w-auto object-contain" loading="lazy" />
+          </div>
+          <span className={`absolute bottom-4 left-4 rounded-full ${item.accent} px-3 py-1 text-xs font-bold uppercase tracking-wider text-white`}>
+            {item.brand}
+          </span>
+        </div>
+      </Reveal>
+
+      <div className={flip ? 'lg:order-1' : ''}>
+        <Reveal>
+          <p className="font-display text-sm font-bold uppercase tracking-[0.25em] text-primary-600">
+            0{index + 1} — {item.brand}
+          </p>
+          <h3 className="mt-3 font-display text-3xl font-extrabold leading-tight text-gray-900 sm:text-4xl">
+            {item.title}
+          </h3>
+          <p className="mt-4 max-w-lg leading-relaxed text-gray-600">{item.text}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {item.tags.map((tag) => (
+              <span key={tag} className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 ring-1 ring-primary-100">
+                {tag}
+              </span>
+            ))}
+          </div>
+          <Link
+            to={`/quote?product=${encodeURIComponent(item.brand + ' - ' + item.title)}`}
+            className="mt-7 inline-flex items-center gap-2 font-semibold text-secondary-900 underline decoration-primary-500 decoration-2 underline-offset-8 hover:text-primary-600"
+          >
+            Ask for a quote <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Reveal>
+      </div>
+    </article>
+  );
+};
+
+const ServicesStack = () => (
+  <section className="bg-secondary-50 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <div className="container-custom">
+      <Reveal className="mb-12 max-w-2xl">
+        <p className="font-display text-sm font-bold uppercase tracking-[0.25em] text-primary-600">What we do</p>
+        <h2 className="mt-3 font-display text-4xl font-extrabold text-gray-900 sm:text-5xl">
+          Supply. Install. Support.
+        </h2>
+        <p className="mt-4 text-gray-600">
+          One vendor from tender to commissioning — scroll through how we work.
+        </p>
+      </Reveal>
+
+      <div className="space-y-6">
+        {services.map((service, i) => (
+          <div
+            key={service.title}
+            className="sticky"
+            style={{ top: `${88 + i * 18}px` }}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className={`${service.bg} overflow-hidden rounded-3xl p-8 text-white shadow-2xl sm:p-12`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-6">
+                <div className="max-w-2xl">
+                  <service.icon className="h-10 w-10 text-primary-300" />
+                  <h3 className="mt-5 font-display text-3xl font-extrabold sm:text-4xl">
+                    {service.title}
+                  </h3>
+                  <p className="mt-3 leading-relaxed text-gray-200">{service.text}</p>
+                </div>
+                <span className="font-display text-6xl font-extrabold text-white/15 sm:text-7xl">
+                  {service.step}
+                </span>
+              </div>
+            </motion.div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+/* ---------------- page ---------------- */
+
+const Home = memo(() => {
+  useEffect(() => {
+    document.title =
+      'Roxtec & Danfoss Railway Supplier | Shree Radhe Engineers, Kapurthala';
+  }, []);
+
+  const progressRef = useRef(null);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
+
+  return (
+    <div ref={progressRef} className="overflow-x-clip bg-white text-left">
+      {/* scroll progress */}
+      <motion.div
+        style={{ scaleX: progress }}
+        className="fixed left-0 right-0 top-0 z-[60] h-1 origin-left bg-primary-500"
+      />
+
+      <Hero />
+      <Marquee />
+
+      {/* manifesto */}
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-32">
+        <div className="container-custom">
+          <Reveal>
+            <p className="mb-6 font-display text-sm font-bold uppercase tracking-[0.25em] text-primary-600">
+              Why choose us
+            </p>
+          </Reveal>
+          <ScrollWords
+            text="For over 15 years, Shree Radhe Engineers has supplied premium industrial components to Indian Railways and leading OEMs — genuine material, complete sets, and support that stays after dispatch."
+            className="max-w-5xl font-display text-3xl font-bold leading-snug text-secondary-950 sm:text-5xl sm:leading-tight"
+          />
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="section-padding bg-secondary-900 text-white relative overflow-hidden">
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-12 sm:mb-16 lg:mb-20"
-          >
-            <h2 className="text-display-lg mb-4 sm:mb-6">
+      {/* product showcase */}
+      <section className="bg-gradient-to-b from-white via-orange-50/60 to-white px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="container-custom">
+          <Reveal className="mb-16 flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="font-display text-sm font-bold uppercase tracking-[0.25em] text-primary-600">
+                Brands we deal in
+              </p>
+              <h2 className="mt-3 font-display text-4xl font-extrabold text-gray-900 sm:text-5xl">
+                Scroll the range
+              </h2>
+            </div>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-2 rounded-full bg-secondary-950 px-6 py-3 font-semibold text-white transition hover:bg-secondary-800"
+            >
+              All 18 Products <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Reveal>
+
+          <div className="space-y-24 lg:space-y-32">
+            {highlights.map((item, i) => (
+              <HighlightCard key={item.brand} item={item} index={i} />
+            ))}
+          </div>
+
+          <Reveal className="mt-20">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-display text-sm font-bold uppercase tracking-widest text-gray-500">
+                Also supplied:
+              </span>
+              {moreProducts.map((name) => (
+                <Link
+                  key={name}
+                  to={`/quote?product=${encodeURIComponent(name)}`}
+                  className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-secondary-900 shadow ring-1 ring-gray-200 transition hover:-translate-y-0.5 hover:ring-primary-300"
+                >
+                  {name}
+                </Link>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* counters */}
+      <section className="relative overflow-hidden bg-secondary-950 px-4 py-20 text-white sm:px-6 lg:px-8 lg:py-28">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'url(/Vande-Bharat-Train.webp)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div className="container-custom relative">
+          <Reveal className="mb-14 text-center">
+            <h2 className="font-display text-4xl font-extrabold sm:text-5xl">
               Our <span className="text-primary-400">Impact</span>
             </h2>
-            <p className="text-body-lg text-gray-300 max-w-3xl mx-auto px-4 sm:px-0">
+            <p className="mx-auto mt-4 max-w-2xl text-gray-300">
               Numbers that speak to our commitment to excellence and reliability.
             </p>
-          </motion.div>
-
-          <div className="grid grid-2-4 grid-responsive">
-            {stats.map((stat, index) => {
-              return (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className="text-center group p-4"
-                  whileHover={{ 
-                    scale: 1.1
-                  }}
-                >
-                  <motion.div 
-                    className="w-12 h-12 sm:w-16 sm:h-16 bg-primary-500 rounded-xl flex items-center justify-center mx-auto mb-3 sm:mb-4 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300"
-                    whileHover={{ 
-                      boxShadow: "0 20px 40px rgba(255, 107, 53, 0.4)",
-                      y: -5,
-                      scale: 1.2,
-                      rotateZ: 15
-                    }}
-                  >
-                    <stat.icon className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
-                  </motion.div>
-                  <motion.div 
-                    className="text-3xl sm:text-4xl md:text-5xl font-bold text-primary-400 mb-1 sm:mb-2"
-                    whileHover={{ 
-                      scale: 1.2,
-                      textShadow: "0 0 20px rgba(255, 107, 53, 0.6)"
-                    }}
-                  >
-                    {stat.number}
-                  </motion.div>
-                  <div className="text-sm sm:text-base text-gray-300 font-medium">
-                    {stat.label}
-                  </div>
-                </motion.div>
-              );
-            })}
+          </Reveal>
+          <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+            {stats.map((stat, i) => (
+              <Reveal key={stat.label} delay={i * 0.1} className="text-center">
+                <stat.icon className="mx-auto h-8 w-8 text-primary-400" />
+                <div className="mt-3 font-display text-5xl font-extrabold text-white sm:text-6xl">
+                  <Counter value={stat.value} />
+                </div>
+                <p className="mt-2 text-sm font-medium text-gray-300">{stat.label}</p>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* OEM Partners Section */}
-      <section className="section-padding bg-secondary-50 relative overflow-hidden">
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-12 sm:mb-16 lg:mb-20"
-          >
-            <h2 className="text-display-lg text-gray-900 mb-4 sm:mb-6">
-              We <span className="text-gradient">Deals In</span>
-            </h2>
-            <p className="text-body-lg text-gray-600 max-w-3xl mx-auto px-4 sm:px-0">
-              We partner with world-class manufacturers to bring you the best industrial solutions.
+      <ServicesStack />
+
+      {/* why SRE */}
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="container-custom">
+          <Reveal className="mb-12 max-w-2xl">
+            <p className="font-display text-sm font-bold uppercase tracking-[0.25em] text-primary-600">
+              Shree Radhe Engineers
             </p>
-          </motion.div>
-
-          <div className="grid grid-1-2-4 grid-responsive">
-            {oemPartners.map((partner, index) => {
-              return (
-                <motion.div
-                  key={partner.name}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className="card p-6 sm:p-8 text-center group transition-all duration-300 hover:shadow-2xl"
-                  whileHover={{ 
-                    y: -10,
-                    scale: 1.02
-                  }}
-                >
-                  <motion.div 
-                    className="w-28 h-28 sm:w-32 sm:h-32 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg border border-gray-100"
-                    whileHover={{ 
-                      scale: 1.1,
-                      boxShadow: "0 20px 40px rgba(0,0,0,0.15)"
-                    }}
-                  >
-                    <img 
-                      src={partner.logo} 
-                      alt={`${partner.name} logo`}
-                      className="w-20 h-20 sm:w-24 sm:h-24 object-contain"
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                      }}
-                    />
-                  </motion.div>
-                  
-                  <h3 className="text-xl sm:text-2xl font-display font-bold text-gray-900 mb-2 sm:mb-3">
-                    {partner.name}
-                  </h3>
-                  
-                  <p className="text-primary-600 font-semibold mb-3 sm:mb-4 text-base sm:text-lg">
-                    {partner.specialty}
-                  </p>
-                  
-                  <p className="text-gray-600 text-sm sm:text-base mb-4 sm:mb-6 leading-relaxed">
-                    {partner.description}
-                  </p>
-                  
-                  <div className="flex flex-wrap gap-2 justify-center">
-                    {partner.tags.map((tag) => (
-                      <motion.span
-                        key={tag}
-                        className="px-3 py-1 bg-primary-100 text-primary-700 text-xs sm:text-sm font-semibold rounded-full"
-                        whileHover={{ 
-                          scale: 1.1,
-                          backgroundColor: "#ff6b35",
-                          color: "#ffffff"
-                        }}
-                      >
-                        {tag}
-                      </motion.span>
-                    ))}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Partners Section */}
-      <section className="section-padding bg-gray-50 relative overflow-hidden">
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-12 sm:mb-16 lg:mb-20"
-          >
-            <h2 className="text-display-lg text-gray-900 mb-4 sm:mb-6">
-              Our <span className="text-gradient">Services</span>
+            <h2 className="mt-3 font-display text-4xl font-extrabold text-gray-900 sm:text-5xl">
+              Built for railway buying
             </h2>
-            <p className="text-body-lg text-gray-600 max-w-3xl mx-auto px-4 sm:px-0">
-              We provide comprehensive electrical and electronics solutions for all your needs.
-            </p>
-          </motion.div>
-
-          <div className="grid grid-1-2-4 grid-responsive">
-            {partners.map((partner, index) => {
-              return (
-                                 <motion.div
-                   key={partner.name}
-                   initial={{ opacity: 0, y: 30 }}
-                   whileInView={{ opacity: 1, y: 0 }}
-                   transition={{ duration: 0.6, delay: index * 0.1 }}
-                   viewport={{ once: true }}
-                   className="card p-4 sm:p-6 group"
-                   whileHover={{ 
-                     y: -15,
-                     scale: 1.02,
-                     boxShadow: "0 25px 50px rgba(0,0,0,0.15)"
-                   }}
-                 >
-                   <motion.div 
-                     className="h-16 sm:h-20 bg-gray-100 rounded-lg mb-4 sm:mb-6 flex items-center justify-center group-hover:bg-primary-50 transition-colors duration-300"
-                     whileHover={{ 
-                       scale: 1.05,
-                       boxShadow: "0 10px 25px rgba(0,0,0,0.1)"
-                     }}
-                   >
-                     <span className="text-lg sm:text-2xl font-bold text-gray-400 group-hover:text-primary-500 transition-colors">
-                       {partner.name}
-                     </span>
-                   </motion.div>
-                  
-                                     <h3 className="text-lg sm:text-xl font-display font-semibold text-gray-900 mb-2">
-                     {partner.name}
-                   </h3>
-                  
-                  <p className="text-primary-600 font-medium mb-2 sm:mb-3 text-sm sm:text-base">
-                    {partner.specialty}
-                  </p>
-                  
-                  <p className="text-gray-600 text-xs sm:text-sm mb-3 sm:mb-4 leading-relaxed">
-                    {partner.description}
-                  </p>
-                  
-                  <div className="flex flex-wrap gap-1 sm:gap-2">
-                    {partner.tags.map((tag) => (
-                      <motion.span
-                        key={tag}
-                        className="px-2 sm:px-3 py-1 bg-primary-100 text-primary-700 text-xs font-medium rounded-full"
-                        whileHover={{ 
-                          scale: 1.1,
-                          backgroundColor: "#ff6b35",
-                          color: "#ffffff"
-                        }}
-                      >
-                        {tag}
-                      </motion.span>
-                    ))}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            viewport={{ once: true }}
-            className="text-center mt-8 sm:mt-12"
-          >
-            <Link to="/products" className="inline-block">
+          </Reveal>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {why.map((item, i) => (
               <motion.div
-                className="btn-primary-lg inline-flex items-center group"
-                whileHover={{ 
-                  scale: 1.05,
-                  y: -5,
-                  boxShadow: "0 15px 35px rgba(255, 107, 53, 0.3)"
-                }}
-                whileTap={{ scale: 0.98 }}
+                key={item.title}
+                initial={{ opacity: 0, y: 44, rotate: i % 2 ? 1.2 : -1.2 }}
+                whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.65, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -8 }}
+                className="rounded-3xl bg-secondary-50 p-7 ring-1 ring-gray-100"
               >
-                View All Products
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary-950 text-primary-400">
+                  <item.icon className="h-6 w-6" />
+                </span>
+                <h3 className="mt-5 font-display text-lg font-bold text-gray-900">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">{item.text}</p>
               </motion.div>
-            </Link>
-          </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="section-padding bg-primary-500 text-white">
-        <div className="container-narrow">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center space-content"
-          >
-            <Globe className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6 opacity-80" />
-            <h2 className="text-display-md mb-4 sm:mb-6">
-              Ready to Partner with Excellence?
+      {/* CTA */}
+      <section className="relative overflow-hidden bg-primary-500 px-4 py-20 text-white sm:px-6 lg:px-8 lg:py-28">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-secondary-950/20 blur-3xl" />
+        <div className="container-custom relative text-center">
+          <Reveal>
+            <Thermometer className="mx-auto h-10 w-10 opacity-80" />
+            <h2 className="mx-auto mt-5 max-w-3xl font-display text-4xl font-extrabold leading-tight sm:text-6xl">
+              Have a tender, PO or requirement?
             </h2>
-            <p className="text-body-lg text-primary-100 mb-6 sm:mb-8 leading-relaxed px-4 sm:px-0">
-              Join hundreds of satisfied clients who trust SHREE RADHE ENGINEERS for their electrical solutions. 
-              Let's discuss how we can support your next project.
+            <p className="mx-auto mt-5 max-w-2xl text-primary-50">
+              Send the product, quantity and delivery location — we will come
+              back with a quotation. Fastest on WhatsApp.
             </p>
-            <div className="flex flex-col xs:flex-row gap-4 justify-center px-4 sm:px-0">
-              <Link
-                to="/contact"
-                className="bg-white text-primary-600 hover:bg-gray-100 font-semibold py-3 px-6 sm:py-4 sm:px-8 rounded-lg transition-all duration-300 transform hover:scale-105 inline-flex items-center justify-center group min-w-[180px]"
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
+              <a
+                href={WHATSAPP}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-secondary-950 px-8 py-4 font-semibold text-white shadow-xl transition hover:-translate-y-0.5"
               >
-                Get in Touch
-                <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
+                <MessageCircle className="h-5 w-5" /> WhatsApp: +91 88475-18402
+              </a>
               <Link
-                to="/about"
-                className="border-2 border-white text-white hover:bg-white hover:text-primary-600 font-semibold py-3 px-6 sm:py-4 sm:px-8 rounded-lg transition-all duration-300 min-w-[180px] text-center"
+                to="/quote"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 font-semibold text-primary-700 shadow-xl transition hover:-translate-y-0.5"
               >
-                Learn More About Us
+                Request a Quote <ArrowRight className="h-5 w-5" />
               </Link>
             </div>
-          </motion.div>
+            <p className="mt-6 text-sm text-primary-100">
+              er.shreeradhe@gmail.com · Kapurthala, Punjab — 144601
+            </p>
+          </Reveal>
         </div>
       </section>
     </div>

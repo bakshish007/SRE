@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 
 const Products = () => {
+  React.useEffect(() => { document.title = 'Roxtec, Danfoss, Beck & Daspass Products | Shree Radhe Engineers'; }, []);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -25,7 +26,8 @@ const Products = () => {
     { id: 'roxtec', name: 'Cable Sealing', icon: Shield },
     { id: 'danfoss', name: 'Pressure Systems', icon: Gauge },
     { id: 'beck', name: 'Differential Switches', icon: Zap },
-    { id: 'daspass', name: 'Heater Elements', icon: Thermometer }
+    { id: 'daspass', name: 'Heater Elements', icon: Thermometer },
+    { id: 'railway', name: 'Railway Components', icon: Train }
   ];
 
   const products = [
@@ -253,7 +255,17 @@ const Products = () => {
       image: '/images/products/daspass/railway%20heating%20system.png',
       rating: 4.9,
       price: 'Contact for Quote'
-    }
+    }    ,
+    { id: 10, category: 'danfoss', brand: 'Danfoss', name: 'KP79 Over-Heat Protector', model: 'KP79', description: 'Over-heat protection thermostat for railway RMPU and air-conditioning compressors.', features: ['Compressor over-heat protection','Railway RMPU application','Genuine Danfoss make'], applications: ['RMPU AC coaches','Compressor protection'], tags: ['Danfoss','Railway'], image: '/images/products/danfoss/pressure%20switches.png', rating: 0, price: 'Contact for Quote' },
+    { id: 11, category: 'danfoss', brand: 'Danfoss', name: 'HP / LP Pressure Cutout Switches', model: 'KP1 / KP5 / ACB Series', description: 'High and low pressure cutout switches for LHB and RMPU air-conditioning systems.', features: ['HP and LP variants','LHB coach application','Adjustable settings'], applications: ['LHB coaches','RMPU AC'], tags: ['Danfoss','Railway'], image: '/images/products/danfoss/pressure%20switches.png', rating: 0, price: 'Contact for Quote' },
+    { id: 12, category: 'danfoss', brand: 'Danfoss', name: 'Eliminator Filter Drier', model: '164S', description: 'Eliminator hermetic filter drier for railway air-conditioning and refrigeration circuits.', features: ['Moisture and acid removal','Hermetic construction','Railway AC application'], applications: ['RMPU AC','Refrigeration'], tags: ['Danfoss','Filter Drier'], image: '/images/products/danfoss/Hermetic%20filter%20drier.png', rating: 0, price: 'Contact for Quote' },
+    { id: 13, category: 'roxtec', brand: 'Roxtec', name: 'Cutaway Sealing System', model: 'EPDM Cutaway Sealing', description: 'Modular EPDM cutaway sealing for railway coach cable entries, supply and installation.', features: ['EPDM modules','Supply and installation','Coach cable sealing'], applications: ['LHB coaches','ICF / RCF coaches'], tags: ['Roxtec','Installation'], image: '/images/products/roxtec/cable%20transit%20systems.png', rating: 0, price: 'Contact for Quote' },
+    { id: 14, category: 'roxtec', brand: 'Roxtec', name: 'Modular CTS Kit', model: 'CTS / SSK Kit', description: 'Modular cable transit sealing kits for signalling, telecom and electrical installations.', features: ['Modular EPDM sealing','Multi-diameter cables','Fire, water and gas tight'], applications: ['Signalling rooms','Electrical panels','Substations'], tags: ['Roxtec','Cable Transit'], image: '/images/products/roxtec/multi%20diameter%20seals.png', rating: 0, price: 'Contact for Quote' },
+    { id: 15, category: 'railway', brand: 'SRE', name: 'DPS Heater Sets', model: 'Differential Pressure Switch Set', description: 'Complete DPS heater sets with switch, wire, Harting pins, SS tube and clamps for railway coaches.', features: ['Complete ready-to-fit set','SS tube and Harting pins included','Supplied to zonal railways'], applications: ['LHB coaches','RMPU AC'], tags: ['Railway','Complete Set'], image: '/images/products/beck/differential%20pressure%20switch.png', rating: 0, price: 'Contact for Quote' },
+    { id: 16, category: 'railway', brand: 'Biyar Rubbers', name: 'Anti-Vibration Mounting Pads', model: 'AVM Pads', description: 'Anti-vibration mounting pads for railway equipment and coach installations.', features: ['Vibration isolation','Railway specification supply','Bulk quantities'], applications: ['Coach equipment','DG sets','Compressors'], tags: ['Railway','AVM'], image: '/images/products/daspass/railway%20heating%20system.png', rating: 0, price: 'Contact for Quote' },
+    { id: 17, category: 'daspass', brand: 'Daspass', name: 'M-Type Heaters', model: 'M-Type', description: 'M-type heater elements for railway air-conditioning and industrial heating.', features: ['Railway AC application','Uniform heating','Bulk supply'], applications: ['RMPU AC','Industrial heating'], tags: ['Daspass','Railway'], image: '/images/products/daspass/heating%20element.png', rating: 0, price: 'Contact for Quote' },
+    { id: 18, category: 'railway', brand: 'SRE', name: 'Copper Sockets & Coils', model: 'Railway Spares', description: 'Copper sockets, coils and allied railway electrical spares against specification and drawing.', features: ['Against drawing / specification','Railway spares','PAN-India supply'], applications: ['Workshops','Production units'], tags: ['Railway Spares'], image: '/images/products/danfoss/aks-3000-pressure-sensors.png', rating: 0, price: 'Contact for Quote' }
+
   ];
 
   const filteredProducts = products.filter(product => {
@@ -305,7 +317,7 @@ const Products = () => {
             <div className="grid grid-2-4 grid-responsive max-w-2xl mx-auto">
               {[
                 { number: '4', label: 'OEM Partners' },
-                { number: '9', label: 'Product Lines' },
+                { number: '18', label: 'Product Lines' },
                 { number: '100%', label: 'Certified' },
                 { number: '15+', label: 'Years Experience' }
               ].map((stat, index) => (
@@ -418,12 +430,6 @@ const Products = () => {
                           {tag}
                         </span>
                       ))}
-                    </div>
-
-                    {/* Rating */}
-                    <div className="absolute top-2 sm:top-4 right-2 sm:right-4 flex items-center space-x-1 bg-white/95 px-2 py-1 rounded-full shadow-sm">
-                      <Star className="w-3 h-3 text-yellow-500 fill-current" />
-                      <span className="text-xs font-medium text-gray-800">{product.rating}</span>
                     </div>
                   </div>
 

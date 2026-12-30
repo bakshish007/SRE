@@ -18,8 +18,10 @@ const Footer = () => {
   };
 
   const quickLinks = [
+    { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Products', path: '/products' },
+    { name: 'Quote', path: '/quote' },
     { name: 'Contact', path: '/contact' },
   ];
 
@@ -48,13 +50,13 @@ const Footer = () => {
                   SHREE RADHE ENGINEERS
                 </span>
                 <span className="text-xs text-gray-400">
-                  Electrical & Electronics Solutions
+                  Railway & Industrial Components
                 </span>
               </div>
             </Link>
             
             <p className="text-gray-400 text-sm sm:text-base mb-4 leading-relaxed max-w-xs mx-auto sm:mx-0">
-              All types of electrical and electronics solutions with expertise and reliability.
+              Roxtec cable sealing, Danfoss pressure control and railway components supplied across India from Kapurthala, Punjab.
             </p>
           </div>
 
@@ -64,11 +66,11 @@ const Footer = () => {
             <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center justify-center sm:justify-start space-x-2 sm:space-x-3">
                 <Mail className="w-4 h-4 text-primary-500 flex-shrink-0" />
-                <span className="text-gray-400 text-sm sm:text-base">er.shreeradhe@gmail.com</span>
+                <a href="mailto:er.shreeradhe@gmail.com" className="text-gray-400 hover:text-primary-400 text-sm sm:text-base">er.shreeradhe@gmail.com</a>
               </div>
               <div className="flex items-center justify-center sm:justify-start space-x-2 sm:space-x-3">
                 <Phone className="w-4 h-4 text-primary-500 flex-shrink-0" />
-                <span className="text-gray-400 text-sm sm:text-base">+91 88475-18402</span>
+                <a href="tel:+918847518402" className="text-gray-400 hover:text-primary-400 text-sm sm:text-base">+91 88475-18402</a>
               </div>
                              <div className="flex items-start justify-center sm:justify-start space-x-2 sm:space-x-3">
                  <MapPin className="w-4 h-4 text-primary-500 flex-shrink-0 mt-1" />
@@ -93,37 +95,6 @@ const Footer = () => {
                 </Link>
               ))}
             </div>
-
-            {/* Social Links */}
-            <div className="flex justify-center sm:justify-start space-x-3">
-              <motion.a
-                href="#"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="w-10 h-10 bg-secondary-800 rounded-lg flex items-center justify-center text-gray-400 hover:text-primary-400 hover:bg-secondary-700 transition-all duration-300"
-                aria-label="Facebook"
-              >
-                <Facebook className="w-5 h-5" />
-              </motion.a>
-              <motion.a
-                href="#"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="w-10 h-10 bg-secondary-800 rounded-lg flex items-center justify-center text-gray-400 hover:text-primary-400 hover:bg-secondary-700 transition-all duration-300"
-                aria-label="Instagram"
-              >
-                <Instagram className="w-5 h-5" />
-              </motion.a>
-              <motion.a
-                href="#"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="w-10 h-10 bg-secondary-800 rounded-lg flex items-center justify-center text-gray-400 hover:text-primary-400 hover:bg-secondary-700 transition-all duration-300"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-5 h-5" />
-              </motion.a>
-            </div>
           </div>
         </div>
       </div>
@@ -135,19 +106,19 @@ const Footer = () => {
             
             {/* Copyright - Mobile First */}
             <div className="text-gray-400 text-xs sm:text-sm text-center sm:text-left">
-              © 2025 SHREE RADHE ENGINEERS. All rights reserved.
+              © {new Date().getFullYear()} SHREE RADHE ENGINEERS. All rights reserved.
             </div>
             
             {/* Legal Links - Mobile Stacked */}
             <div className="flex flex-col xs:flex-row items-center space-y-2 xs:space-y-0 xs:space-x-4 sm:space-x-6">
               <Link
-                to="#"
+                to="/privacy"
                 className="text-gray-400 hover:text-primary-400 text-xs sm:text-sm transition-colors duration-300"
               >
                 Privacy
               </Link>
               <Link
-                to="#"
+                to="/terms"
                 className="text-gray-400 hover:text-primary-400 text-xs sm:text-sm transition-colors duration-300"
               >
                 Terms
