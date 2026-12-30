@@ -2,13 +2,9 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
-  Zap, 
   Mail, 
   Phone, 
   MapPin, 
-  Linkedin, 
-  Facebook,
-  Instagram,
   ArrowUp
 } from 'lucide-react';
 

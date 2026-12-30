@@ -7,11 +7,9 @@ import {
   Zap, 
   Thermometer,
   CheckCircle,
-  Star,
   ArrowRight,
   Filter,
   Search,
-  ExternalLink,
   Award,
   Train
 } from 'lucide-react';
